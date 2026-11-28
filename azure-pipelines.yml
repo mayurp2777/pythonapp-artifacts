@@ -35,7 +35,7 @@ steps:
 # Step 5: Authenticate Azure Artifacts
 - task: TwineAuthenticate@1
   inputs:
-    artifactFeed: 'Azure-DevOps-Lab/myfeed'
+    artifactFeed: 'myfeed'
   displayName: 'Authenticate Azure Artifacts'
 
 # Step 6: Upload package
