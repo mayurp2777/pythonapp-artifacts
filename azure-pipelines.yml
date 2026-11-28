@@ -1,6 +1,4 @@
 
-# Azure DevOps Python Package Pipeline
-
 trigger:
 - main
 
@@ -9,36 +7,29 @@ pool:
 
 steps:
 
-# Step 1: Select Python version
 - task: UsePythonVersion@0
   inputs:
     versionSpec: '3.x'
     addToPath: true
-  displayName: 'Select Python Version'
 
-# Step 2: Install dependencies with timeout fix
 - script: |
     python -m pip install --upgrade pip --timeout 120 --retries 10
     python -m pip install setuptools wheel twine build --timeout 120 --retries 10
   displayName: 'Install Python Dependencies'
 
-# Step 3: Build Python package
 - script: |
     python -m build
   displayName: 'Build Python Package'
 
-# Step 4: Check package
 - script: |
     python -m twine check dist/*
   displayName: 'Validate Python Package'
 
-# Step 5: Authenticate Azure Artifacts
 - task: TwineAuthenticate@1
   inputs:
     artifactFeed: 'myfeed'
   displayName: 'Authenticate Azure Artifacts'
 
-# Step 6: Upload package
 - script: |
     python -m twine upload -r myfeed --config-file $(PYPIRC_PATH) dist/*
   displayName: 'Publish Package to Azure Artifacts'
