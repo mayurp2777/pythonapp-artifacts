@@ -3,17 +3,33 @@
 # Add steps that build, run tests, deploy, and more:
 # https://aka.ms/yaml
 
+
 trigger:
 - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
 
 steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.x'
+    addToPath: true
 
 - script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+    python -m pip install --upgrade pip
+    pip install setuptools wheel twine build
+  displayName: 'Install dependencies'
+
+- script: |
+    python -m build
+  displayName: 'Build Python package'
+
+- task: TwineAuthenticate@1
+  inputs:
+    artifactFeed: 'myfeed'
+
+- script: |
+    python -m twine upload -r myfeed --config-file $(PYPIRC_PATH) dist/*
+  displayName: 'Publish package to Azure Artifacts'
